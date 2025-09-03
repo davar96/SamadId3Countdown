@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Loading...</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Pricedown&family=Roboto:wght@400;700;900&display=swap");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 100vw;
+        height: 100vh;
+        background: #1a1a1a;
+        font-family: "Roboto", "Arial", sans-serif;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Main container for the loading screen */
+      .gta-loading-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          to right,
+          #2a2a2a 0%,
+          #1a1a1a 50%,
+          #0a0a0a 100%
+        );
+      }
+
+      /* Character artwork section (left side) with rotating images */
+      .character-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 45%;
+        height: 100%;
+        z-index: 10;
+        overflow: hidden;
+      }
+
+      .character-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        filter: contrast(1.1) brightness(0.9);
+        opacity: 0;
+        transition: opacity 2s ease-in-out;
+      }
+
+      .character-image.active {
+        opacity: 1;
+      }
+
+      /* City background (right side) */
+      .city-background {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 65%;
+        height: 100%;
+        opacity: 0.4;
+      }
+
+      .city-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: left center;
+        filter: grayscale(0.3) contrast(1.2);
+      }
+
+      /* GTA Logo */
+      .gta-logo {
+        position: absolute;
+        bottom: 50px;
+        right: 50px;
+        z-index: 20;
+      }
+
+      .logo-text {
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: #f0f0f0;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+        font-style: italic;
+        letter-spacing: -2px;
+        font-family: "Pricedown", "Impact", sans-serif;
+      }
+
+      .logo-subtitle {
+        font-size: 1rem;
+        color: #888;
+        text-align: right;
+        margin-top: -10px;
+        letter-spacing: 2px;
+        font-weight: 400;
+      }
+
+      /* Info overlay */
+      .info-overlay {
+        position: absolute;
+        bottom: 60px;
+        left: 60px;
+        z-index: 20;
+        max-width: 400px;
+      }
+
+      .mission-title {
+        font-size: 1.8rem;
+        color: #f0f0f0;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .mission-subtitle {
+        font-size: 1rem;
+        color: #aaa;
+        margin-bottom: 30px;
+        font-weight: 400;
+      }
+
+      /* Countdown styling */
+      .countdown-container {
+        background: rgba(0, 0, 0, 0.7);
+        padding: 15px 20px;
+        border-left: 3px solid #f0f0f0;
+        margin-bottom: 20px;
+      }
+
+      .countdown-label {
+        font-size: 0.9rem;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+        font-weight: 400;
+      }
+
+      .countdown {
+        display: flex;
+        gap: 25px;
+      }
+
+      .countdown-item {
+        text-align: center;
+      }
+
+      .countdown-number {
+        font-size: 2.2rem;
+        color: #f0f0f0;
+        font-weight: 900;
+        line-height: 1;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        display: block;
+      }
+
+      .countdown-unit {
+        font-size: 0.7rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 5px;
+        font-weight: 400;
+      }
+
+      /* Loading bar */
+      .loading-bar-container {
+        position: absolute;
+        bottom: 20px;
+        left: 60px;
+        right: 60px;
+        z-index: 20;
+      }
+
+      .loading-bar {
+        height: 2px;
+        background: rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .loading-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.6),
+          transparent
+        );
+        width: 30%;
+        position: absolute;
+        animation: loading 2s linear infinite;
+      }
+
+      @keyframes loading {
+        0% {
+          left: -30%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      /* Tips text */
+      .tips-container {
+        position: absolute;
+        top: 50px;
+        right: 50px;
+        max-width: 350px;
+        z-index: 20;
+      }
+
+      .tips-text {
+        font-size: 0.9rem;
+        color: #888;
+        line-height: 1.6;
+        font-style: italic;
+      }
+
+      /* Audio control */
+      .audio-btn {
+        position: absolute;
+        top: 50px;
+        left: 50px;
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 30;
+        transition: all 0.2s ease;
+      }
+
+      .audio-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .audio-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: #888;
+      }
+
+      /* Completed state */
+      .completed-message {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 30;
+      }
+
+      .completed-message.show {
+        display: block;
+      }
+
+      .completed-title {
+        font-size: 3rem;
+        color: #f0f0f0;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+        margin-bottom: 10px;
+      }
+
+      .completed-subtitle {
+        font-size: 1.2rem;
+        color: #aaa;
+        font-weight: 400;
+      }
+
+      /* Start screen overlay */
+      .start-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        cursor: pointer;
+      }
+
+      .start-text {
+        color: #666;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        animation: blink 1.5s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* Mobile responsiveness */
+      @media (max-width: 768px) {
+        .character-section {
+          width: 100%;
+        }
+
+        .character-image {
+          opacity: 0;
+          filter: contrast(1.1) brightness(0.5);
+        }
+
+        .character-image.active {
+          opacity: 0.3;
+        }
+
+        .city-background {
+          display: none;
+        }
+
+        .info-overlay {
+          left: 20px;
+          bottom: 100px;
+          right: 20px;
+          max-width: none;
+        }
+
+        .gta-logo {
+          right: 20px;
+          bottom: 20px;
+        }
+
+        .logo-text {
+          font-size: 2.5rem;
+        }
+
+        .countdown {
+          gap: 15px;
+        }
+
+        .countdown-number {
+          font-size: 1.8rem;
+        }
+
+        .tips-container {
+          display: none;
+        }
+
+        .loading-bar-container {
+          left: 20px;
+          right: 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .mission-title {
+          font-size: 1.4rem;
+        }
+
+        .countdown-container {
+          padding: 10px 15px;
+        }
+
+        .countdown-number {
+          font-size: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Start Overlay -->
+    <div class="start-overlay" id="startOverlay">
+      <div class="start-text">Click to Continue</div>
+    </div>
+
+    <!-- Main GTA Loading Screen -->
+    <div class="gta-loading-screen">
+      <!-- Character Artwork - Multiple rotating images of Samad -->
+      <div class="character-section">
+        <img
+          class="character-image active"
+          src="assets/img/samad-1.jpg"
+          alt="Samad 1"
+        />
+        <img
+          class="character-image"
+          src="assets/img/samad-2.jpg"
+          alt="Samad 2"
+        />
+        <img
+          class="character-image"
+          src="assets/img/samad-3.jpg"
+          alt="Samad 3"
+        />
+        <img
+          class="character-image"
+          src="assets/img/samad-4.jpg"
+          alt="Samad 4"
+        />
+        <img
+          class="character-image"
+          src="assets/img/samad-5.jpg"
+          alt="Samad 5"
+        />
+      </div>
+
+      <!-- City Background - Single static image -->
+      <div class="city-background">
+        <img
+          class="city-image"
+          src="assets/img/city-background.jpg"
+          alt="City"
+        />
+      </div>
+
+      <!-- Audio Control -->
+      <button class="audio-btn" id="audioBtn">
+        <svg id="audioIcon" viewBox="0 0 24 24">
+          <path
+            d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"
+          />
+        </svg>
+      </button>
+
+      <!-- Tips -->
+      <div class="tips-container">
+        <p class="tips-text">
+          The VW ID.3 Pro S features a 77kWh battery pack providing up to 550km
+          of range. Perfect for those Liberty City commutes.
+        </p>
+      </div>
+
+      <!-- Mission Info -->
+      <div class="info-overlay">
+        <h2 class="mission-title">Mission: Acquire Company Vehicle</h2>
+        <p class="mission-subtitle">Deloitte Belgium • VW ID.3 Pro S 79kWh</p>
+
+        <div class="countdown-container">
+          <div class="countdown-label">Time Remaining</div>
+          <div class="countdown" id="countdown">
+            <div class="countdown-item">
+              <span class="countdown-number" id="days">00</span>
+              <span class="countdown-unit">Days</span>
+            </div>
+            <div class="countdown-item">
+              <span class="countdown-number" id="hours">00</span>
+              <span class="countdown-unit">Hours</span>
+            </div>
+            <div class="countdown-item">
+              <span class="countdown-number" id="minutes">00</span>
+              <span class="countdown-unit">Min</span>
+            </div>
+            <div class="countdown-item">
+              <span class="countdown-number" id="seconds">00</span>
+              <span class="countdown-unit">Sec</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GTA Logo -->
+      <div class="gta-logo">
+        <div class="logo-text">SAMAD</div>
+        <div class="logo-subtitle">ELECTRIC EDITION</div>
+      </div>
+
+      <!-- Loading Bar -->
+      <div class="loading-bar-container">
+        <div class="loading-bar">
+          <div class="loading-fill"></div>
+        </div>
+      </div>
+
+      <!-- Completion Message -->
+      <div class="completed-message" id="completedMessage">
+        <div class="completed-title">Mission Complete</div>
+        <div class="completed-subtitle">Vehicle Acquired</div>
+      </div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="bgMusic" loop>
+      <source src="assets/audio/gta4-soviet-connection.mp3" type="audio/mpeg" />
+      <source src="assets/audio/gta4-soviet-connection.ogg" type="audio/ogg" />
+    </audio>
+
+    <script>
+      // Target: September 13, 2025 at 1:00 PM Belgian time (CEST)
+      const targetDate = new Date("2025-09-13T11:00:00Z");
+      let audioPlaying = false;
+      let tipsIndex = 0;
+      let currentImageIndex = 0;
+
+      // Character image rotation
+      const characterImages = document.querySelectorAll(".character-image");
+      const imageRotationInterval = 5000; // Change image every 5 seconds
+
+      function rotateCharacterImage() {
+        // Remove active class from current image
+        characterImages[currentImageIndex].classList.remove("active");
+
+        // Move to next image
+        currentImageIndex = (currentImageIndex + 1) % characterImages.length;
+
+        // Add active class to new image
+        characterImages[currentImageIndex].classList.add("active");
+      }
+
+      // Start image rotation after page loads
+      setInterval(rotateCharacterImage, imageRotationInterval);
+
+      // Tips rotation
+      const tips = [
+        "The VW ID.3 Pro S features a 77kWh battery pack providing up to 550km of range. Perfect for those Liberty City commutes.",
+        "With 204 horsepower and instant torque delivery, the ID.3 accelerates from 0-100 km/h in just 7.3 seconds.",
+        "Samad's new company car comes with advanced driver assistance systems, including adaptive cruise control and lane keeping assist.",
+        "The ID.3's turning circle of just 10.2 meters makes it perfect for navigating tight city streets and parking spaces.",
+        "Charging from 5% to 80% takes approximately 35 minutes at a 100kW fast charging station.",
+      ];
+
+      const tipsElement = document.querySelector(".tips-text");
+
+      // Rotate tips every 8 seconds
+      setInterval(() => {
+        tipsIndex = (tipsIndex + 1) % tips.length;
+        tipsElement.style.opacity = "0";
+        setTimeout(() => {
+          tipsElement.textContent = tips[tipsIndex];
+          tipsElement.style.opacity = "1";
+        }, 500);
+      }, 8000);
+
+      // DOM elements
+      const startOverlay = document.getElementById("startOverlay");
+      const audioBtn = document.getElementById("audioBtn");
+      const bgMusic = document.getElementById("bgMusic");
+      const audioIcon = document.getElementById("audioIcon");
+      const completedMessage = document.getElementById("completedMessage");
+      const countdown = document.getElementById("countdown");
+      const infoOverlay = document.querySelector(".info-overlay");
+
+      // Start screen
+      startOverlay.addEventListener("click", function () {
+        startOverlay.style.display = "none";
+
+        // Try to play audio
+        bgMusic.volume = 0.3;
+        bgMusic.play().catch((e) => {
+          console.log("Autoplay prevented");
+        });
+      });
+
+      // Audio toggle
+      audioBtn.addEventListener("click", function () {
+        if (audioPlaying) {
+          bgMusic.pause();
+          audioPlaying = false;
+          audioIcon.innerHTML =
+            '<path d="M7 9v6h4l5 5V4l-5 5H7z M21 12l-4 4-4-4"/>';
+        } else {
+          bgMusic.play();
+          audioPlaying = true;
+          audioIcon.innerHTML =
+            '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>';
+        }
+      });
+
+      function updateCountdown() {
+        const now = new Date();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          clearInterval(countdownInterval);
+          infoOverlay.style.display = "none";
+          completedMessage.classList.add("show");
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor(
+          (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+        );
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById("days").textContent = String(days).padStart(
+          2,
+          "0"
+        );
+        document.getElementById("hours").textContent = String(hours).padStart(
+          2,
+          "0"
+        );
+        document.getElementById("minutes").textContent = String(
+          minutes
+        ).padStart(2, "0");
+        document.getElementById("seconds").textContent = String(
+          seconds
+        ).padStart(2, "0");
+      }
+
+      const countdownInterval = setInterval(updateCountdown, 1000);
+      updateCountdown();
+    </script>
+  </body>
+</html>
